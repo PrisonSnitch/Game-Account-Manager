@@ -67,3 +67,5 @@ After importing your own data, the HTML and backups contain
 plain-text data, not encrypted storage. Do not store sensitive passwords or
 recovery codes in it; use a dedicated password manager. Never share a populated
 HTML or backup when distributing the blank application.
+
+<img width="1920" height="957" alt="chrome_vhOqXnCxde" src="https://github.com/user-attachments/assets/6b1548b1-ed85-4760-8ea6-a54d36357949" />
