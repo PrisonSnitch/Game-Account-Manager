@@ -1,0 +1,593 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game account manager v1.2.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101621;color:#edf4ff;font:15px/1.5 system-ui}main{max-width:none;margin:auto;padding:2vw}header,nav,.bar,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-1px}small,p,#info{color:#abbcd2}small{display:block}header div,.push{margin-right:auto}button,input,select,textarea{font:inherit;color:inherit;background:#1a2639;border:1px solid #394961;border-radius:8px;padding:9px 13px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#62e6ce}button:disabled{opacity:.4;cursor:default}.primary,.chosen{background:#71ebce;color:#082e2c;border-color:transparent}.danger{color:#ffaaa7}nav{margin:25px 0 12px}nav button{font-size:14px}nav span{opacity:.75;margin-left:8px}.bar{padding:15px 0}#search{flex:1;min-width:200px}section{overflow:auto;max-height:62vh;border:1px solid #344357;border-radius:12px}table{border-collapse:collapse;width:100%;text-align:left;background:#151f2f}td,th{padding:13px;border-bottom:1px solid #2a364b;min-width:115px}th{position:sticky;top:0;background:#223149;font-size:13px;color:#cadaee}td{overflow-wrap:anywhere}td:nth-child(2){min-width:175px}td:nth-child(5){width:30%;min-width:215px;white-space:pre-wrap}td:last-child{min-width:75px}tr:hover{background:#1c2b40}mark{display:inline-block;padding:4px 9px;background:#314059;color:#d8e4fa;border-radius:8px;font-size:13px}.bad{background:#502d3b;color:#ffc3c4}.ok{background:#15473f;color:#97f7e1}.sb{background:#493d26;color:#ffd58a}dialog{background:#152135;color:inherit;border:1px solid #45566d;border-radius:16px;width:min(660px,95vw);max-height:94vh}dialog::backdrop{background:#050914cc}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}label{color:#b7c8df;font-size:14px;min-width:0}label>*{width:100%;color:white;display:block;margin-top:4px}textarea{min-height:110px}.wide{grid-column:1/-1}footer{margin-top:14px}#notice{color:#ffd58a}#empty{padding:25px;text-align:center}
+th{overflow-wrap:anywhere;min-width:145px}td:last-child,th:last-child{position:sticky;right:0;background:#223149;min-width:85px}th:last-child{z-index:2}#extras{display:contents}#colrows div{display:flex;align-items:center;gap:7px;margin:12px 0}#colrows span{flex:1;overflow-wrap:anywhere}#colrows button{padding:7px}td{white-space:pre-wrap}#changes label{display:block;padding:12px;border-bottom:1px solid #38465e;cursor:pointer;overflow-wrap:anywhere}#changes input{display:inline;width:auto;margin-right:12px}#changes b{display:inline}#changes small{white-space:pre-wrap}#changes{max-height:50vh;overflow:auto}#summary{margin:12px 0;color:#71ebce;overflow-wrap:anywhere}.games{margin:0 0 5px;padding:0;list-style:none}.games li{padding:2px 0 2px 13px;position:relative}.games li:before{content:"";position:absolute;left:0;top:.72em;width:6px;height:6px;border-radius:50%;background:#71ebce}td:first-child{min-width:205px}#autoGames{margin:12px 0;padding:12px 0;border-bottom:1px solid #344357;max-height:175px;overflow:auto}#autoGames button{padding:6px 10px}#autoGames strong{color:#71ebce;font-size:14px}#autoGames button:not(.chosen){background:#142b35}#tabs,#autoGames{align-items:center;gap:8px;margin:12px 0;padding:10px 0}
+#tabs strong,#autoGames strong{color:#71ebce;font-size:14px;min-width:145px}
+#tabs button,#autoGames button{width:auto;min-height:40px;white-space:normal;overflow-wrap:anywhere;text-align:left;display:flex;align-items:center;gap:8px;padding:8px 10px}
+#tabs button span,#autoGames button span{margin:0;flex-shrink:0;font-variant-numeric:tabular-nums}
+ .column-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+#accountPane{width:100%;max-height:70vh;overflow:auto;border-radius:12px}
+#accountTable{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%}
+#accountTable th,#accountTable td{min-width:0;width:auto;max-width:none;border-right:1px solid #3c4c63;overflow-wrap:anywhere}
+#accountTable th{z-index:2;padding-right:19px}
+#accountTable td:nth-child(5){width:auto;min-width:0}
+#accountTable td:last-child,#accountTable th:last-child{min-width:0;border-left:1px solid #3c4c63;border-right:0}
+#accountTable th:last-child{z-index:3;padding-right:13px}
+#accountTable td:last-child button{padding:8px 10px}
+.column-divider{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:col-resize;touch-action:none;z-index:4;outline:none}
+.column-divider::after{content:"";position:absolute;right:0;top:4px;bottom:4px;width:3px;background:#58738a;border-radius:2px}
+.column-divider:hover::after,.column-divider:focus-visible::after,.column-divider.dragging::after{background:#71ebce;width:4px}
+body.resizing-columns,body.resizing-columns *{cursor:col-resize!important;user-select:none!important}
+#categoryFilter{max-width:220px}#importTxt{white-space:nowrap}
+
+
+.bulk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+#selectedCount{color:#71ebce;font-weight:600}
+#accountTable td.select-cell,#accountTable th.select-cell{text-align:center;padding:6px;width:auto}
+.select-cell input{width:17px;height:17px;accent-color:#71ebce;cursor:pointer;margin:0}
+#accountTable tr.selected-row{background:#1e3b42}
+.bulk-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.bulk-fields select,.bulk-fields input{width:100%}
+#bulkDialog .bulk-list-field{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:end}
+#bulkDialog .bulk-list-field label{display:block}
+#exportPrivate{display:inline-block;width:auto;margin:0 8px 0 0;accent-color:#71ebce}
+#exportDialog label{display:block;margin:12px 0}
+#exportDialog .private-check{display:flex;align-items:center;gap:7px}
+@media(max-width:550px){.bulk-fields{grid-template-columns:1fr}#bulkDialog .bulk-list-field{grid-template-columns:1fr}}
+</style></head><body><main><header><div><h1>Game account manager <small id="appVersion" style="display:inline;color:#71ebce;font-size:14px">v1.2.4</small></h1><p>Local server saves to this file’s folder • Ctrl+S to save • Standalone files use the browser file picker.</p></div><span id="notice" role="status"></span><input hidden="" type="file" id="source" accept=".html,.htm"><button id="merge">Merge older file</button><input hidden type="file" id="txtSource" accept=".txt,.csv,.tsv,text/plain,text/csv"><button id="importTxt" title="Import labeled account blocks or CSV/TSV with a header">Import TXT / CSV</button><button id="save" class="primary">Save</button><button id="backup">Save a copy</button><button id="exportTxt">Save to TXT</button><button class="primary" id="add">+ Add account</button></header>
+<nav id="autoGames" aria-label="Platforms and services"></nav><nav id="tabs" aria-label="Games"></nav>
+<footer><select id="categoryFilter" aria-label="Manual account category"></select><button id="create">+ New category</button><button id="rename" disabled="">Rename category</button><button id="remove" class="danger" disabled="">Delete category</button><button class="primary" id="newcol">+ New column</button><button id="manage">Manage columns</button><span id="info"></span></footer>
+<div class="bar"><input type="search" id="search" aria-label="Search" placeholder="Search all fields"><select id="filter" aria-label="Filter status"></select><select id="sort" aria-label="Sort"><option>Original order</option><option>Newest date</option><option>Game A–Z</option><option>Alias A–Z</option></select><button id="clear">Clear filters</button></div>
+<div class="bulk-bar" aria-label="Bulk account actions"><button id="selectVisible">Select all visible</button><button id="clearSelection" disabled>Clear selection</button><button id="bulkEdit" class="primary" disabled>Bulk edit</button><span id="selectedCount" role="status">0 selected</span></div>
+<div class="column-controls"><small>Drag the vertical dividers between column headings to resize. Double-click a divider to reset its width.</small><button id="resetColumnWidths">Reset column widths</button></div>
+<section id="accountPane" aria-label="Account information"><table id="accountTable"><colgroup id="accountCols"></colgroup><thead><tr id="head"></tr></thead><tbody id="list"></tbody></table><p id="empty" hidden="">No matches. Clear filters or add an account.</p></section>
+<footer><small>Imported rows represent blocks of notes. Dates use YYYY-MM-DD. UnKnown means no status was recorded. Files are plain text, so keep passwords and recovery codes out of them.</small></footer></main>
+<dialog id="bulkDialog"><h2>Bulk edit accounts</h2><p id="bulkCount"></p><p>Only fields you change below will be updated. Add and remove work on individual comma-separated names.</p>
+<form id="bulkForm"><div class="bulk-fields">
+<div class="bulk-list-field"><label>Games<select id="bulkGameMode"><option value="keep">Keep unchanged</option><option value="replace">Replace with</option><option value="add">Add</option><option value="remove">Remove</option><option value="clear">Clear all</option></select></label><label>Game names<input id="bulkGameValue" placeholder="CoD, BodyCam" disabled></label></div>
+<div class="bulk-list-field"><label>Platforms / Services<select id="bulkPlatformMode"><option value="keep">Keep unchanged</option><option value="replace">Replace with</option><option value="add">Add</option><option value="remove">Remove</option><option value="clear">Clear all</option></select></label><label>Platform names<input id="bulkPlatformValue" placeholder="Steam, Xbox" disabled></label></div>
+<label>Category<select id="bulkCategory"></select></label><label>Ban status<select id="bulkStatus"></select></label>
+<label>Date<select id="bulkDateMode"><option value="keep">Keep unchanged</option><option value="today">Set to today's local date</option><option value="replace">Set date</option><option value="clear">Clear date</option></select></label><label>New date<input id="bulkDateValue" type="date" disabled></label>
+</div><footer><button type="button" id="bulkCancel">Cancel</button><button class="primary" type="submit">Review and apply</button></footer></form></dialog>
+<dialog id="exportDialog"><h2>Save accounts to TXT</h2><p id="exportCount"></p><label>Accounts to export<select id="exportScope"></select></label>
+<label>Text format<select id="exportFormat"><option value="readable">Readable account list</option><option value="tsv">Tab-separated (for spreadsheet or re-import)</option></select></label>
+<label class="private-check"><input type="checkbox" id="exportPrivate"> Include email, notes, source lines and custom columns</label>
+<small>Account aliases are always included. Extra fields may contain passwords or other sensitive information. TXT files are not encrypted. Use Save a copy for a complete HTML backup.</small>
+<footer><button id="exportCancel">Cancel</button><button id="exportApply" class="primary">Download TXT</button></footer></dialog>
+<dialog id="review"><h2>Review import / merge</h2><p>Checked changes will be applied. Conflicts and cleared values start unchecked. Missing rows never delete current entries. Separate entries may be duplicates. For TXT files, review how each account was parsed before applying.</p><p id="summary"></p><div id="changes"></div><footer><button id="cancelMerge">Cancel</button><button class="primary" id="applyMerge">Apply merge</button></footer></dialog><dialog id="columns"><h2>Custom columns</h2><p>Columns appear on every tab. Use Edit on an account to fill them in.</p><div id="colrows"></div><footer><button id="another" class="push">+ New column</button><button class="primary" id="done">Done</button></footer></dialog><dialog id="editor"><form id="form"><h2 id="title"></h2><div class="grid">
+<label class="wide">Games (separate with commas)<input id="game" placeholder="Example: Portal, Stardew Valley, Rocket League"></label><label>Account alias<input id="alias"></label>
+<label>Tab<select id="tab"></select></label><label>Ban status<select id="status"></select></label>
+<label>Date<input id="date" type="date"></label><label>Email label<input id="email"></label>
+<label>Platforms and services<input id="services"></label><label>Source lines<input id="lines"></label>
+<div id="extras"></div><label class="wide">Notes<textarea id="notes"></textarea></label></div><footer><button type="button" class="danger push" id="del">Delete entry</button><button type="button" id="cancel">Cancel</button><button class="primary">Apply changes</button></footer></form></dialog>
+<script type="application/json" id="columnLayout">{}</script>
+<script type="application/json" id="data">{"rows": [], "tabs": [], "columns": [], "next": 1, "seq": 0}</script>
+<script type="application/json" id="seed">{"rows": [], "tabs": [], "columns": [], "next": 1, "seq": 0}</script><script>
+const $=id=>document.getElementById(id),db=JSON.parse($('data').textContent),fields=['game','alias','tab','status','date','email','services','lines','notes'];
+let selectedGame='',selectedPlatform='',active='',current=null,dirty=false;
+const bulkSelection=new Set();let visibleRows=[],bulkTargets=[];
+const statuses=['UnKnown','Not Banned','Banned','Permabanned','SB','Temporary ban','Under review','Permabanned, SB','Banned, SB','Permabanned, Banned'];
+function options(id,values){$(id).replaceChildren(...values.map(v=>new Option(v,v)))}
+options('filter',['All statuses',...new Set([...statuses,...db.rows.map(r=>r.status).filter(Boolean)])]);options('status',statuses);
+function element(type,value,parent){let el=document.createElement(type);el.textContent=value;parent.append(el);return el}
+db.columns??=[];db.seq??=0;
+function keys(){return fields.concat(db.columns.map(c=>c.id))}
+function columnName(c){
+ const name=prompt(c?'Rename column':'New column name (all tabs)',c?.name||'')?.trim();
+ if(!name)return;
+ if([...fields,'Games / Tab','Alias / Email','Ban status','Action',...db.columns.filter(x=>x!==c).map(x=>x.name)].some(x=>x.toLowerCase()===name.toLowerCase()))return alert('Choose a different column name.');
+ if(c)c.name=name;else db.columns.push({name,id:'custom'+(++db.seq)});
+ changed();columnList();
+ if(!c)$('head').children[db.columns.length+3]?.scrollIntoView({block:'nearest',inline:'center'})
+}
+function columnList(){
+ let box=$('colrows');box.replaceChildren();
+ if(!db.columns.length)element('p','No custom columns yet.',box);
+ db.columns.forEach((c,i)=>{
+ let row=element('div','',box);element('span',c.name,row);
+ for(let d of [-1,1]){
+ let b=element('button',d<0?'Left':'Right',row);b.disabled=!db.columns[i+d];
+ b.onclick=()=>{db.columns.splice(i,1);db.columns.splice(i+d,0,c);changed();columnList()}}
+ element('button','Rename',row).onclick=()=>columnName(c);
+ let b=element('button','Delete',row);b.className='danger';b.onclick=()=>{
+ if(!confirm('Delete “'+c.name+'” across all tabs? This removes '+db.rows.filter(r=>r[c.id]).length+' filled values.'))return;
+ db.columns.splice(i,1);for(let r of db.rows)delete r[c.id];changed();columnList()}
+ })}
+$('manage').onclick=()=>{columnList();$('columns').showModal()};
+$('done').onclick=()=>$('columns').close();
+$('newcol').onclick=$('another').onclick=()=>columnName();
+function listNames(value){
+ const names=new Map();
+ for(const part of String(value||'').split(',')){
+  const title=part.trim().replace(/\s+/g,' ');
+  if(title&&!/^[-—–]+$/.test(title)&&!names.has(title.toLowerCase()))names.set(title.toLowerCase(),title);
+ }
+ return names;
+}
+function gameNames(r){return listNames(r.game)}
+function knownGameKeys(){
+ return new Set(db.rows.flatMap(r=>[...gameNames(r).keys()]));
+}
+const defaultPlatforms=new Map([['activision','Activision'],['steam','Steam'],['xbox','Xbox'],['ea','EA'],['epic','Epic']]);
+function platformNames(r,gameKeys=knownGameKeys()){
+ const names=listNames(r.services);
+ for(const key of names.keys()){
+  if(/^(email|phone|e-mail|telephone|mobile|recovery email)$/.test(key)||gameKeys.has(key))names.delete(key);
+ }
+ return names;
+}
+function todayLocal(){
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function selectView(game='',platform='',category=''){
+ selectedGame=game;selectedPlatform=platform;active=category;clearFilters();
+}
+function show(){
+ const games=new Map(),platforms=new Map(),gameKeys=knownGameKeys();
+ for(const [key,title] of defaultPlatforms)platforms.set(key,{title,rows:new Set()});
+ function addTo(index,key,title,row){
+  if(!index.has(key))index.set(key,{title,rows:new Set()});
+  index.get(key).rows.add(row);
+ }
+ for(const row of db.rows){
+  for(const [key,title] of gameNames(row))addTo(games,key,title,row);
+  for(const [key,title] of platformNames(row,gameKeys))addTo(platforms,key,title,row);
+ }
+ if(!games.has(selectedGame))selectedGame='';
+ if(!platforms.has(selectedPlatform))selectedPlatform='';
+ if(active&&!db.tabs.includes(active))active='';
+ const gameBar=$('tabs'),platformBar=$('autoGames');
+ gameBar.replaceChildren();element('strong','Games',gameBar);
+ platformBar.replaceChildren();element('strong','Platforms / Services',platformBar);
+ function tab(bar,title,count,chosen,click){
+  const b=element('button',title,bar);element('span',count,b);
+  b.className=chosen?'chosen':'';b.setAttribute('aria-pressed',String(chosen));b.onclick=click;
+ }
+ tab(platformBar,'All accounts',db.rows.length,!selectedGame&&!selectedPlatform&&!active,()=>selectView());
+ for(const [key,item] of [...games].sort((a,b)=>a[1].title.localeCompare(b[1].title))){
+  tab(gameBar,item.title,item.rows.size,selectedGame===key,()=>selectView(selectedGame===key?'':key));
+ }
+ for(const [key,item] of [...platforms].sort((a,b)=>a[1].title.localeCompare(b[1].title))){
+  tab(platformBar,item.title,item.rows.size,selectedPlatform===key,()=>selectView('',selectedPlatform===key?'':key));
+ }
+ if(!games.size)element('small','Add games in an account to create game tabs.',gameBar);
+ const showPlatforms=!selectedGame;
+ $('categoryFilter').replaceChildren(new Option('Manual categories',''),...db.tabs.map(x=>new Option(x,x)));
+ $('categoryFilter').value=active;
+ $('remove').disabled=$('rename').disabled=!active;
+ const selectedStatus=$('filter').value;
+ options('filter',['All statuses',...new Set([...statuses,...db.rows.map(r=>r.status).filter(Boolean)])]);
+ if([...$('filter').options].some(o=>o.value===selectedStatus))$('filter').value=selectedStatus;
+ let term=$('search').value.toLowerCase().trim().split(/\s+/),f=$('filter').value;
+ let rows=db.rows.filter(r=>(!selectedGame||games.get(selectedGame).rows.has(r))&&(!selectedPlatform||platforms.get(selectedPlatform).rows.has(r))&&(!active||r.tab===active)&&(f==='All statuses'||r.status===f||String(r.status||'').split(', ').includes(f))&&term.every(w=>keys().map(k=>r[k]).join(' ').toLowerCase().includes(w)));
+ let sort=$('sort').selectedIndex;
+ if(sort===1)rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ if(sort>1){let key=sort===2?'game':'alias';rows.sort((a,b)=>(a[key]||'\uffff').localeCompare(b[key]||'\uffff'))}
+ visibleRows=rows;
+ const visibleSet=new Set(rows);
+ for(const row of bulkSelection)if(!visibleSet.has(row))bulkSelection.delete(row);
+ renderColumnHeaders(showPlatforms);
+ $('info').textContent=rows.length+' of '+db.rows.length+' entries';$('list').replaceChildren();$('empty').hidden=!!rows.length;
+ for(let r of rows){
+  let tr=element('tr','',$('list')),cell=v=>element('td',v,tr);
+  const pickCell=cell('');pickCell.className='select-cell';
+  const pick=element('input','',pickCell);pick.type='checkbox';pick.checked=bulkSelection.has(r);
+  pick.setAttribute('aria-label','Select entry '+r.id);
+  tr.classList.toggle('selected-row',pick.checked);
+  pick.onchange=()=>{if(pick.checked)bulkSelection.add(r);else bulkSelection.delete(r);tr.classList.toggle('selected-row',pick.checked);updateSelection()};
+  pickCell.ondblclick=e=>e.stopPropagation();
+  const items=[...(showPlatforms?platformNames(r,gameKeys):gameNames(r)).values()];
+  const first=cell(items.length?'':'—');
+  if(items.length){const ul=element('ul','',first);ul.className='games';for(const name of items)element('li',name,ul)}
+  if(!showPlatforms)element('small',r.tab||'Unfiled',first);
+  element('small',r.email,cell(r.alias||'Entry #'+r.id));
+  let m=element('mark',r.status,cell(''));m.className=r.status==='Not Banned'?'ok':/banned|ban$/i.test(r.status)?'bad':r.status==='SB'?'sb':'';
+  cell(r.date||'—');for(let c of db.columns)cell(r[c.id]||'—');cell(r.notes||'—');element('button','Edit',cell('')).onclick=()=>edit(r);tr.ondblclick=()=>edit(r)
+ }
+ updateSelection();
+}
+$('categoryFilter').onchange=()=>selectView('','',$('categoryFilter').value);
+const columnWidthKey='game-manager-column-widths-v1';
+let savedColumnWidths={};
+function loadColumnWidths(){
+ try{const text=localStorage.getItem(columnWidthKey)||$('columnLayout').textContent;
+ const values=JSON.parse(text);if(values&&typeof values==='object')for(const [key,width] of Object.entries(values))if(Number.isFinite(width))savedColumnWidths[key]=Math.max(80,Math.min(1400,Math.round(width)))}catch{}
+}
+loadColumnWidths();
+function persistColumnWidths(){
+ const text=JSON.stringify(savedColumnWidths);$('columnLayout').textContent=text;
+ try{localStorage.setItem(columnWidthKey,text)}catch{}
+}
+function renderColumnHeaders(showPlatforms){
+ const defs=[
+  {key:'selection',label:'',width:48},
+  {key:showPlatforms?'platforms':'games',label:showPlatforms?'Platforms / Services':'Games / Tab',width:205},
+  {key:'aliasEmail',label:'Alias / Email',width:235},
+  {key:'status',label:'Ban status',width:155},
+  {key:'date',label:'Date',width:130},
+  ...db.columns.map(c=>({key:c.id,label:c.name,width:185})),
+  {key:'notes',label:'Notes',width:340},
+  {key:'action',label:'Action',width:85}
+ ];
+ const head=$('head'),cols=$('accountCols'),table=$('accountTable');
+ head.replaceChildren();cols.replaceChildren();
+ const widths=defs.map(d=>d.key==='selection'||d.key==='action'?d.width:savedColumnWidths[d.key]??d.width);
+ function syncTable(){table.style.width=widths.reduce((a,b)=>a+b,0)+'px'}
+ defs.forEach((d,i)=>{
+  const col=element('col','',cols);col.style.width=widths[i]+'px';
+  const th=element('th',d.label,head);th.setAttribute('scope','col');
+  if(d.key==='selection'){th.className='select-cell';th.setAttribute('aria-label','Select accounts');return}
+  if(d.key==='action')return;
+  const divider=element('span','',th);divider.className='column-divider';divider.tabIndex=0;
+  divider.setAttribute('role','separator');divider.setAttribute('aria-orientation','vertical');
+  divider.setAttribute('aria-label','Resize '+d.label);divider.setAttribute('aria-valuemin','80');divider.setAttribute('aria-valuemax','1400');
+  divider.setAttribute('aria-valuenow',String(widths[i]));divider.title='Drag to resize '+d.label;
+  function update(width){
+   width=Math.max(80,Math.min(1400,Math.round(width)));
+   widths[i]=width;col.style.width=width+'px';savedColumnWidths[d.key]=width;
+   divider.setAttribute('aria-valuenow',String(width));syncTable();
+  }
+  let drag=null;
+  divider.onpointerdown=e=>{
+   if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+   drag={id:e.pointerId,x:e.clientX,width:widths[i]};
+   divider.setPointerCapture(e.pointerId);divider.classList.add('dragging');document.body.classList.add('resizing-columns');
+  };
+  divider.onpointermove=e=>{if(drag&&drag.id===e.pointerId)update(drag.width+e.clientX-drag.x)};
+  function stop(e){
+   if(!drag||drag.id!==e.pointerId)return;drag=null;
+   divider.classList.remove('dragging');document.body.classList.remove('resizing-columns');persistColumnWidths();
+  }
+  divider.onpointerup=divider.onpointercancel=divider.onlostpointercapture=stop;
+  divider.ondblclick=e=>{e.preventDefault();update(d.width);delete savedColumnWidths[d.key];persistColumnWidths()};
+  divider.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();
+   update(e.key==='Home'?d.width:widths[i]+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?25:10));persistColumnWidths();
+  };
+ });
+ syncTable();
+}
+$('resetColumnWidths').onclick=()=>{savedColumnWidths={};persistColumnWidths();show()};
+function updateSelection(){
+ const n=bulkSelection.size;
+ $('selectedCount').textContent=n+' selected';
+ $('bulkEdit').disabled=$('clearSelection').disabled=!n;
+ $('selectVisible').disabled=!visibleRows.length||n===visibleRows.length;
+}
+$('selectVisible').onclick=()=>{for(const row of visibleRows)bulkSelection.add(row);show()};
+$('clearSelection').onclick=()=>{bulkSelection.clear();show()};
+function bulkList(value,mode,input){
+ if(mode==='keep')return value??'';
+ if(mode==='clear')return '';
+ const supplied=listNames(input);
+ if(!supplied.size)throw Error('Enter at least one name or choose Clear all.');
+ const previous=listNames(value);
+ if(mode==='replace')return [...supplied.values()].join(', ');
+ if(mode==='add')for(const [k,v] of supplied){if(!previous.has(k))previous.set(k,v)}
+ if(mode==='remove')for(const k of supplied.keys())previous.delete(k);
+ return [...previous.values()].join(', ');
+}
+function bulkModeState(){
+ for(const [mode,value] of [['bulkGameMode','bulkGameValue'],['bulkPlatformMode','bulkPlatformValue']]){
+  const op=$(mode).value;$(value).disabled=op==='keep'||op==='clear';
+ }
+ $('bulkDateValue').disabled=$('bulkDateMode').value!=='replace';
+}
+for(const id of ['bulkGameMode','bulkPlatformMode','bulkDateMode'])$(id).onchange=bulkModeState;
+$('bulkEdit').onclick=()=>{
+ bulkTargets=[...bulkSelection];
+ if(!bulkTargets.length)return;
+ $('bulkCount').textContent=bulkTargets.length+' selected accounts';
+ for(const id of ['bulkGameMode','bulkPlatformMode','bulkDateMode'])$(id).value='keep';
+ $('bulkGameValue').value=$('bulkPlatformValue').value='';
+ $('bulkDateValue').value=todayLocal();
+ $('bulkCategory').replaceChildren(new Option('Keep unchanged','keep'),new Option('Unfiled','unfiled'),...db.tabs.map((v,i)=>new Option(v,'category:'+i)));
+ $('bulkStatus').replaceChildren(new Option('Keep unchanged',''),...[...new Set([...statuses,...db.rows.map(r=>r.status).filter(Boolean)])].map(v=>new Option(v,v)));
+ bulkModeState();$('bulkDialog').showModal();
+};
+$('bulkCancel').onclick=()=>$('bulkDialog').close();
+function buildBulkPlan(targets){
+ const gameMode=$('bulkGameMode').value,platformMode=$('bulkPlatformMode').value,dateMode=$('bulkDateMode').value;
+ const category=$('bulkCategory').value,status=$('bulkStatus').value;
+ const date=$('bulkDateValue').value;
+ if(dateMode==='replace'&&!date)throw Error('Choose a date or choose Clear date.');
+ const plan=[];
+ for(const row of targets){
+  if(!db.rows.includes(row))continue;
+  const changes={};
+  if(gameMode!=='keep')changes.game=bulkList(row.game,gameMode,$('bulkGameValue').value);
+  if(platformMode!=='keep')changes.services=bulkList(row.services,platformMode,$('bulkPlatformValue').value);
+  if(category==='unfiled')changes.tab='';
+  else if(category.startsWith('category:'))changes.tab=db.tabs[Number(category.slice(9))]??'';
+  if(status)changes.status=status;
+  if(dateMode!=='keep')changes.date=dateMode==='clear'?'':dateMode==='today'?todayLocal():date;
+  if(Object.entries(changes).some(([k,v])=>(row[k]??'')!==v))plan.push({row,changes});
+ }
+ return plan;
+}
+$('bulkForm').onsubmit=e=>{
+ e.preventDefault();
+ let plan;try{plan=buildBulkPlan(bulkTargets)}catch(err){alert(err.message);return}
+ if(!plan.length){alert('No accounts need changing.');return}
+ const fieldsChanged=[...new Set(plan.flatMap(item=>Object.keys(item.changes)))].map(k=>({game:'Games',services:'Platforms / Services',tab:'Category',status:'Ban status',date:'Date'})[k]);
+ if(!confirm('Update '+plan.length+' selected accounts?\nFields: '+fieldsChanged.join(', ')+'\nOther fields will not be changed.'))return;
+ for(const item of plan)Object.assign(item.row,item.changes);
+ $('bulkDialog').close();bulkSelection.clear();bulkTargets=[];changed();
+ $('notice').textContent=plan.length+' accounts updated. Unsaved changes.';
+};
+function exportRows(scope){
+ return scope==='selected'?[...bulkSelection]:scope==='visible'?[...visibleRows]:[...db.rows];
+}
+function makeExportText(rows,format,includePrivate){
+ const columns=[['Game','game'],['Account alias','alias'],['Platform','services'],['Status','status'],['Date','date'],['Category','tab']];
+ if(includePrivate)columns.push(['Email','email'],['Source lines','lines'],...db.columns.map(c=>[c.name,c.id]),['Notes','notes']);
+ const value=(r,k)=>String(r[k]??'');
+ if(format==='tsv'){
+  const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+  return [columns.map(([label])=>quote(label)).join('\t'),...rows.map(r=>columns.map(([,key])=>quote(value(r,key))).join('\t'))].join('\r\n')+'\r\n';
+ }
+ return rows.map(r=>columns.map(([label,key])=>label+': '+value(r,key).replace(/\r?\n/g,'\r\n  ')).join('\r\n')).join('\r\n\r\n')+'\r\n';
+}
+function showExportCount(){
+ const n=exportRows($('exportScope').value).length;
+ $('exportCount').textContent=n+' accounts will be exported';$('exportApply').disabled=!n;
+}
+$('exportTxt').onclick=()=>{
+ $('exportScope').replaceChildren(new Option('All accounts','all'),new Option('Current filtered results','visible'),new Option('Selected accounts','selected'));
+ $('exportScope').value=bulkSelection.size?'selected':'all';$('exportPrivate').checked=false;
+ showExportCount();$('exportDialog').showModal();
+};
+$('exportScope').onchange=showExportCount;
+$('exportCancel').onclick=()=>$('exportDialog').close();
+$('exportApply').onclick=()=>{
+ const rows=exportRows($('exportScope').value);if(!rows.length)return;
+ const full=$('exportPrivate').checked;
+ if(full&&!confirm('This text file may contain passwords and other sensitive data. Save it anyway?'))return;
+ const text=makeExportText(rows,$('exportFormat').value,full);
+ const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=url;link.download='Game-Accounts-'+todayLocal()+'-'+Date.now()+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ $('exportDialog').close();$('notice').textContent='TXT download requested. Check Downloads.';
+};
+function clearFilters(){$('search').value='';$('filter').selectedIndex=0;show()}
+function changed(){dirty=true;$('notice').textContent='Unsaved changes';show()}
+function nameTab(old){
+ let name=prompt(old?'Rename tab':'New tab name',old)?.trim();if(!name||name===old)return;
+ if(['All accounts','Unfiled',...db.tabs.filter(t=>t!==old)].some(t=>t.toLowerCase()===name.toLowerCase()))return alert('Choose a unique tab name.');
+ if(old){db.tabs[db.tabs.indexOf(old)]=name;for(let r of db.rows)if(r.tab===old)r.tab=name}else db.tabs.push(name);
+ selectedGame='';selectedPlatform='';active=name;clearFilters();changed()}
+$('create').onclick=()=>nameTab('');$('rename').onclick=()=>nameTab(active);
+$('remove').onclick=()=>{if(active&&confirm('Delete '+active+'? Its entries will stay in All accounts.')){db.tabs=db.tabs.filter(t=>t!==active);for(let r of db.rows)if(r.tab===active)r.tab='';active='';selectedGame='';selectedPlatform='';clearFilters();changed()}};
+function selectedGameTitle(){for(const row of db.rows){const title=gameNames(row).get(selectedGame);if(title)return title}return ''}
+function selectedPlatformTitle(){for(const row of db.rows){const title=platformNames(row).get(selectedPlatform);if(title)return title}return defaultPlatforms.get(selectedPlatform)||''}
+function edit(r){
+ options('status',[...new Set([...statuses,r?.status].filter(Boolean))]);current=r;$('title').textContent=r?'Edit entry #'+r.id:'Add account';options('tab',db.tabs);$('tab').prepend(new Option('Unfiled',''));
+ $('extras').replaceChildren();
+ for(let c of db.columns){let l=element('label',c.name,$('extras'));let input=element('input','',l);input.id=c.id}
+ for(let k of keys())$(k).value=r?(r[k]||''):k==='game'?selectedGameTitle():k==='services'?selectedPlatformTitle():k==='tab'?active:k==='date'?todayLocal():k==='status'?'UnKnown':'';
+ $('del').hidden=!r;$('editor').showModal()}
+$('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('editor').close();
+$('form').onsubmit=e=>{e.preventDefault();let r=current||{id:db.next++};for(let k of keys())r[k]=$(k).value.trim();if(!current)db.rows.unshift(r);if(selectedGame&&!gameNames(r).has(selectedGame))selectedGame='';if(selectedPlatform&&!platformNames(r).has(selectedPlatform))selectedPlatform='';if(active&&active!==r.tab)active=r.tab;$('editor').close();clearFilters();changed()};
+$('del').onclick=()=>{if(current&&confirm('Delete this entry?')){db.rows=db.rows.filter(r=>r!==current);$('editor').close();changed()}};
+$('search').oninput=show;$('filter').onchange=$('sort').onchange=show;$('clear').onclick=clearFilters;
+function snapshot(){
+ let doc=document.documentElement.cloneNode(true);
+ const script=doc.querySelector('script:not([type])');script.textContent=script.textContent.replace(/const \[managerToken,initialRevision\]=\[[^;]*;/,'const [managerToken,initialRevision]=[];');
+ for(let id of ['autoGames','categoryFilter','changes','summary','extras','colrows','bulkCategory','bulkStatus','exportScope','accountCols','head','list','tabs','notice','info','title','tab','status','filter'])doc.querySelector('#'+id).replaceChildren();
+ doc.querySelector('#columnLayout').textContent=JSON.stringify(savedColumnWidths);
+ doc.querySelector('#data').textContent=JSON.stringify(db).replaceAll('<','\\u003c');
+ return new Blob(['<!doctype html>'+doc.outerHTML],{type:'text/html;charset=utf-8'})
+}
+let target=null,busy=false;
+const [managerToken,initialRevision]=[];
+let diskRevision=initialRevision;
+async function localWrite(copy){
+ if(busy)return;
+ busy=true;
+ const msg=$('notice'),body=JSON.stringify(db);
+ msg.textContent='Saving…';
+ try{
+ const res=await fetch(copy?'/copy':'/save',{method:'POST',headers:{'Content-Type':'application/json','X-Manager-Token':managerToken,'X-Revision':diskRevision},body});
+ if(res.status===409){msg.textContent='File changed on disk. Save a copy before refreshing.';return}
+ if(!res.ok)throw Error();
+ const result=await res.json();
+ if(!copy){diskRevision=result.revision;dirty=body!==JSON.stringify(db)}
+ msg.textContent='Saved '+result.name+(dirty?' • Main file has unsaved edits':'');
+ }catch{msg.textContent='Save failed. Check the file folder and local server. Keep this page open.'}
+ finally{busy=false}
+}
+
+$('backup').onclick=()=>{
+ if(managerToken)return localWrite(true);
+ const link=document.createElement('a');link.href=URL.createObjectURL(snapshot());link.download='Game-Manager-'+Date.now()+'.html';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ $('notice').textContent='Backup requested · check Downloads';
+};
+$('save').onclick=async()=>{
+ if(managerToken)return localWrite(false);
+ if(busy)return;
+ const msg=$('notice');
+ if(!window.showSaveFilePicker){msg.textContent='Open in Chrome or Edge for direct saving, or use Save a copy.';return}
+ busy=true;
+ try{
+ const file=target||await window.showSaveFilePicker({suggestedName:decodeURIComponent(location.pathname.split('/').pop()||'Game-Manager-Save.html'),types:[{description:'Game manager HTML',accept:{'text/html':['.html','.htm']}}]});
+ if(!/\.html?$/i.test(file.name)){msg.textContent='Choose an HTML file.';return}
+ const version=JSON.stringify(db),blob=snapshot();
+ msg.textContent='Saving…';
+ const stream=await file.createWritable();
+ try{await stream.write(blob);await stream.close()}catch(err){try{await stream.abort()}catch{}throw err}
+ target=file;dirty=version!==JSON.stringify(db);
+ msg.textContent=dirty?'More edits to save':'Saved to '+file.name;
+ }catch(e){target=null;msg.textContent=e.name==='AbortError'?'Save cancelled':'Save failed. Try another location or Save a copy.'}
+ finally{busy=false}
+};
+window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if($('review').open||$('bulkDialog').open||$('exportDialog').open)return;if($('editor').open){alert('Apply changes before saving.');return}if(!$('columns').open)$('save').onclick()}};
+const seed=JSON.parse($('seed').textContent),norm=x=>String(x??'').trim().toLowerCase();
+function readOld(html){
+ const t=document.createElement('template');t.innerHTML=html;
+ const node=t.content.querySelector('script#data[type="application/json"]');
+ if(node)return JSON.parse(node.textContent);
+ if(!t.content.querySelector('table')||!t.content.querySelector('title')?.textContent.toLowerCase().includes('account index'))throw Error('Choose a saved Game Manager or Account Index HTML file.');
+ const rows=Array.from(t.content.querySelectorAll('tbody tr'),tr=>{
+ let [tab,email,services,status,lines,notes]=Array.from(tr.cells,c=>c.textContent.trim());
+ if(lines===undefined)throw Error('Unrecognized index layout.');
+ return {tab,email,services,status:status==='—'?'UnKnown':status,lines,notes};
+ });
+ return {rows,tabs:[],columns:[]}
+}
+function plan(old){
+ if(!Array.isArray(old?.rows)||!Array.isArray(old.tabs)||!Array.isArray(old.columns??[]))throw Error('Invalid manager data.');
+ const work=structuredClone(db),edits=[],added=[],extra=[],mapping=[];
+ const str=v=>{if(typeof v!=='string')throw Error('Invalid field format.');return v};
+ for(let col of old.columns||[]){
+ if(!/^custom\d+$/.test(col.id)||!str(col.name).trim())throw Error('Invalid custom column.');
+ let c=work.columns.find(c=>norm(c.name)===norm(col.name));
+ if(!c){c={id:'custom'+(++work.seq),name:col.name};work.columns.push(c);extra.push(c.name)}
+ mapping.push([col.id,c.id,c.name])
+ }
+ const addTab=v=>{if(v&&!work.tabs.includes(v))work.tabs.push(v)};
+ old.tabs.forEach(v=>addTab(str(v)));
+ for(let src of old.rows){
+ let base=seed.rows.find(r=>r.id===src.id);
+ if(src.id==null&&src.lines)base=seed.rows.find(r=>r.lines===src.lines);
+ const vals={};
+ for(let k of fields)if(src[k]!=null)vals[k]=str(src[k]);
+ for(let [from,to] of mapping)if(src[from]!=null)vals[to]=str(src[from]);
+ if(!Object.values(vals).some(Boolean))continue;
+ let match=base?work.rows.find(r=>r.id===base.id):null;
+ if(!match){
+ const row={...Object.fromEntries(fields.map(k=>[k,''])),status:'UnKnown',...vals};
+ if(work.rows.some(r=>[...fields,...work.columns.map(c=>c.id)].every(k=>(row[k]||'')===(r[k]||''))))continue;
+ row.id=work.next++;work.rows.push(row);added.push({row,use:true});continue
+ }
+ for(let [k,value] of Object.entries(vals)){
+ const before=match[k]??'',original=base[k]??'';
+ if(value===before||value===original)continue;
+ const conflict=before!==original||!value;
+ edits.push({row:match,k,label:mapping.find(m=>m[1]===k)?.[2]||k,before,value,conflict,use:!conflict})
+ }
+ }
+ return {work,edits,added,extra}
+}
+function finish(p){
+ for(let e of p.edits)if(e.use)e.row[e.k]=e.value;
+ for(let a of p.added)if(!a.use)p.work.rows.splice(p.work.rows.indexOf(a.row),1);
+ for(let r of p.work.rows)if(r.tab&&!p.work.tabs.includes(r.tab))p.work.tabs.push(r.tab);
+ return p.work
+}
+let pending;
+function preview(p,file){
+ pending=p;let box=$('changes');box.replaceChildren();
+ const tabs=p.work.tabs.slice(db.tabs.length);
+ $('summary').textContent=file+' • '+p.edits.length+' field changes • '+p.edits.filter(e=>e.conflict).length+' to review • '+p.added.length+' additional rows. New tabs and columns: '+[...tabs,...p.extra].join(', ')||'';
+ function choice(item,title,description){
+ const l=element('label','',box),cb=element('input','',l);cb.type='checkbox';cb.checked=item.use;cb.onchange=()=>item.use=cb.checked;
+ element('b',title,l);element('small',description,l)
+ }
+ for(let e of p.edits.sort((a,b)=>b.conflict-a.conflict))choice(e,(e.conflict?'Review • ':'')+'#'+e.row.id+' '+(e.row.alias||e.row.game||e.row.tab)+' · '+e.label,'Current: '+(e.before||'(blank)')+'\nIncoming: '+(e.value||'(blank)'));
+ for(let a of p.added)choice(a,'Add separate entry',Object.values(a.row).filter(Boolean).join(' · '));
+ $('review').showModal()
+}
+function readTextAccounts(text){
+ text=String(text).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+ if(!text)throw Error('The file is empty.');
+ const columns=db.columns.map(c=>({...c})),rows=[];
+ const labels=new Map();
+ const labelKey=v=>String(v).trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+ function mapField(key,names){for(const name of names)labels.set(labelKey(name),key)}
+ mapField('game',['Game','Games','Game title']);
+ mapField('alias',['Alias','Account alias','Username','User name','Login','Account','Account ID','Steam username','Steam login']);
+ mapField('email',['Email','Email address','Account email','Email login']);
+ mapField('services',['Platform','Platforms','Services','Platforms and services','Launcher']);
+ mapField('status',['Status','Ban status']);
+ mapField('date',['Date','Created','Creation date']);
+ mapField('tab',['Tab','Category']);
+ mapField('notes',['Notes','Note','Details']);
+ mapField('lines',['Source lines']);
+ for(const c of columns)labels.set(labelKey(c.name),c.id);
+ function customField(name){
+  let c=columns.find(c=>labelKey(c.name)===labelKey(name));
+  if(!c){
+   let n=1;while(columns.some(c=>c.id==='custom'+n))n++;
+   c={id:'custom'+n,name};columns.push(c);
+  }
+  return c.id;
+ }
+ for(const name of ['Password','Email Password'])labels.set(labelKey(name),customField(name));
+ mapField(labels.get('password'),['Pass','Passwd','Account password','Game password','Steam password']);
+ mapField(labels.get('email password'),['Mail password','Email pass']);
+ function newRow(){return {game:'',alias:'',tab:'',status:'UnKnown',date:todayLocal(),email:'',services:'',lines:'',notes:''}}
+ function put(row,key,value){
+  value=String(value||'').trim();if(!value)return;
+  if(key==='date'){
+   if(/^\d{4}-\d{2}-\d{2}$/.test(value))row.date=value;
+   else row.notes+=(row.notes?'\n':'')+'Date supplied: '+value;
+  }else if(key==='status')row.status=statuses.find(s=>s.toLowerCase()===value.toLowerCase())||value;
+  else if(key==='game'||key==='services')row[key]+=(row[key]?', ':'')+value;
+  else if(key==='notes')row.notes+=(row.notes?'\n':'')+value;
+  else if(row[key]&&row[key]!==value)row.notes+=(row.notes?'\n':'')+key+': '+value;
+  else row[key]=value;
+ }
+ function parseDelimited(t,delimiter){
+  const records=[];let record=[],field='',quoted=false;
+  for(let i=0;i<t.length;i++){
+   const c=t[i];
+   if(c==='"'&&quoted&&t[i+1]==='"'){field+='"';i++}
+   else if(c==='"'&&(quoted||field===''))quoted=!quoted;
+   else if(!quoted&&(c===delimiter||c==='\n')){
+    record.push(field);field='';
+    if(c==='\n'){records.push(record);record=[]}
+   }else field+=c;
+  }
+  if(quoted)throw Error('A quoted field is not closed.');
+  record.push(field);records.push(record);
+  return records.filter(r=>r.some(x=>x.trim()));
+ }
+ const first=text.split('\n')[0],delimiter=first.includes('\t')?'\t':first.includes(',')?',':null;
+ let records=null,header=null;
+ if(delimiter){
+  const candidate=parseDelimited(text,delimiter);
+  const keys=candidate[0].map(x=>labels.get(labelKey(x)));
+  if(keys.filter(Boolean).length>=2){records=candidate.slice(1);header=keys;}
+ }
+ if(records){
+  for(const values of records){
+   const row=newRow();
+   values.forEach((val,i)=>{if(header[i])put(row,header[i],val);else if(val.trim())put(row,'notes',(i<header.length?'Extra field':'Extra value')+': '+val)});
+   rows.push(row);
+  }
+ }else{
+  for(const block of text.split(/\n\s*\n/)){
+   const row=newRow();
+   for(const line of block.split('\n')){
+    const m=line.match(/^\s*([^:=]{1,50})\s*[:=]\s*(.*)$/);
+    const key=m&&labels.get(labelKey(m[1]));
+    if(key)put(row,key,m[2]);else put(row,'notes',line);
+   }
+   rows.push(row);
+  }
+ }
+ if(!rows.length)throw Error('No account rows found.');
+ const used=columns.filter(c=>rows.some(r=>r[c.id]));
+ return {rows,tabs:[...new Set(rows.map(r=>r.tab).filter(Boolean))],columns:used};
+}
+$('importTxt').onclick=()=>$('txtSource').click();
+$('txtSource').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  const imported=readTextAccounts(await file.text());
+  const p=plan(imported);
+  preview(p,file.name+' • TXT import: review each parsed entry before applying');
+ }catch(err){alert('Could not import. '+err.message)}
+};
+$('merge').onclick=()=>$('source').click();
+$('source').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{preview(plan(readOld(await file.text())),file.name)}catch(err){alert('Could not merge. '+err.message)}
+};
+$('review').onclose=()=>{pending=null;$('changes').replaceChildren();$('summary').textContent=''};
+$('cancelMerge').onclick=()=>$('review').close();
+$('applyMerge').onclick=()=>{Object.assign(db,finish(pending));$('review').close();active='';selectedGame='';selectedPlatform='';clearFilters();changed()};
+
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};show()
+</script>
+</body></html>
