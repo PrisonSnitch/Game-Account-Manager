@@ -1,0 +1,2 @@
+# Game-Account-Manager
+GAME ACCOUNT MANAGER with WINDOWS / GUI LAUNCHER
